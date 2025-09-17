@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Арматур бэлдэцийн тооцоолуур</title>
+  <style>
+    :root{--bg:#0f172a;--panel:#111827;--muted:#374151;--text:#e5e7eb;--accent:#22c55e;--warn:#f59e0b;--danger:#ef4444}
+    *{box-sizing:border-box} html,body{height:100%}
+    body{margin:0;background:linear-gradient(120deg,#0b1224,#0f172a);color:var(--text);font:16px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial}
+    .wrap{max-width:1100px;margin:24px auto;padding:16px}
+    .grid{display:grid;gap:16px}
+    .cols{grid-template-columns:repeat(12,1fr)}
+    .card{background:rgba(17,24,39,.7);backdrop-filter:blur(8px);border:1px solid #1f2937;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    h1{font-size:24px;margin:0 0 8px} h2{font-size:18px;margin:0 0 8px;color:#cbd5e1}
+    label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:6px}
+    input,select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid #334155;background:#0b1221;color:var(--text)}
+    input:focus,select:focus{outline:2px solid #22c55e22;border-color:#22c55e66}
+    .row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+    .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#06220f;border:none;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+    .btn.sub{background:#3b82f6;color:white}
+    .note{font-size:12px;color:#9ca3af}
+    .stat{padding:12px;border-radius:12px;background:#0a1428;border:1px dashed #334155}
+    .stat b{display:block;font-size:20px;margin-top:4px}
+    .muted{color:#93a2b7}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #1f2937;text-align:right}
+    th:first-child,td:first-child{text-align:left}
+    .warn{color:var(--warn)} .danger{color:var(--danger)}
+    .footer{font-size:12px;color:#9ca3af;margin-top:16px}
+    .badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#0a1428;border:1px solid #334155;font-size:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap grid">
+    <div class="card">
+      <h1>Арматур бэлдэцийн тооцоолуур — Нэг давхар</h1>
+      <div class="note">Суурь/хавтангийн (mesh) арматурын тоо, нийт урт, жин болон <b>хаягдал</b> (offcut)–ыг ойролцоогоор тооцоолно. Буруу гараас сэргийлж ажлын зураг, норм стандарттай тулган баталгаажуулна уу.</div>
+    </div>
+
+    <div class="card">
+      <h2>1) Оролт</h2>
+      <div class="row">
+        <div>
+          <label>Давхрын урт L (м)</label>
+          <input id="len" type="number" step="0.01" value="24">
+        </div>
+        <div>
+          <label>Давхрын өргөн W (м)</label>
+          <input id="wid" type="number" step="0.01" value="18">
+        </div>
+        <div>
+          <label>Ирмэгийн зай / Cover (мм)</label>
+          <input id="cover" type="number" step="1" value="40">
+        </div>
+        <div>
+          <label>XY сүлжээний зай Sx (мм)</label>
+          <input id="sx" type="number" step="1" value="200">
+        </div>
+        <div>
+          <label>Y чиглэлийн зай Sy (мм)</label>
+          <input id="sy" type="number" step="1" value="200">
+        </div>
+        <div>
+          <label>Матрын тоо (дээд/доод)</label>
+          <select id="mats">
+            <option value="1">1 мат</option>
+            <option value="2" selected>2 мат</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <div>
+          <label>Арматурын диаметр (мм)</label>
+          <input id="dia" type="number" step="1" value="12">
+        </div>
+        <div>
+          <label>Бэлдэцийн стандарт урт (м)</label>
+          <input id="stock" type="number" step="0.01" value="11.7">
+        </div>
+        <div>
+          <label>Лап/Давхарлалтын урт (мм) <span class="badge">сонголттой</span></label>
+          <input id="lap" type="number" step="1" value="0">
+        </div>
+        <div>
+          <label>Төгсгөлийн нугалаас/тахирал (мм) <span class="badge">сонголттой</span></label>
+          <input id="hook" type="number" step="1" value="0">
+        </div>
+        <div>
+          <label>Нэмэлт хаягдлын хувь (%)</label>
+          <input id="wastePct" type="number" step="0.5" value="3">
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <button class="btn" onclick="calc()">Тооцоолох</button>
+          <button class="btn sub" onclick="demo()">Жишээ ачаалах</button>
+        </div>
+      </div>
+      <div class="note" style="margin-top:8px">Жин = (диаметр² / 162) × нийт урт (кг). Лап оруулбал нэг мөр саваанд нэмж тооцогдоно. Хаягдал нь нэг уртын nesting таамаглал дээр суурилна.</div>
+    </div>
+
+    <div class="card">
+      <h2>2) Гарвалт</h2>
+      <div id="summary" class="grid cols" style="gap:12px"></div>
+      <div style="overflow:auto;margin-top:12px">
+        <table id="tbl">
+          <thead>
+            <tr>
+              <th>Чиглэл</th>
+              <th>Нийт ширхэг (1 мат)</th>
+              <th>Зүсэх урт Lc (м)</th>
+              <th>Нийт урт (м)</th>
+              <th>Нийт жин (кг)</th>
+              <th>Стандарт уртаас огтлох тооцоо</th>
+              <th>Тооцсон хаягдал (м)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="footer">⚠️ <span class="muted">Lc &lt;= стандарт урт үед offcut nesting-г ашиглаж хаягдлыг тооцно. Хэрэв Lc &gt; стандарт урт бол давхарлалт/тасалгаатай ба хаягдлыг ойролцооллоор үзүүлнэ.</span></div>
+    </div>
+
+    <div class="card">
+      <h2>Тайлбар ба томъёо</h2>
+      <ul>
+        <li>Ажлын хэмжээ: <code>Ажиллах урт = L - 2×cover/1000</code>, <code>ажиллах өргөн = W - 2×cover/1000</code></li>
+        <li>Ширхэг (1 мат): <code>nX = floor(ажиллах өргөн / (Sx/1000)) + 1</code>, <code>nY = floor(ажиллах урт / (Sy/1000)) + 1</code></li>
+        <li>Зүсэх урт: <code>LcX = ажиллах урт + 2×hook/1000</code>, <code>LcY = ажиллах өргөн + 2×hook/1000</code></li>
+        <li>Жин/м: <code>wpm = dia² / 162</code> (кг/м, ρ≈7850кг/м³ дагуу түгээмэл ойролцоолол)</li>
+        <li>Хаягдлын ойролцоолол (Lc ≤ stock): нэг стандарт уртаас <code>cutPerStock = floor(stock / Lc)</code>, 
+          <code>stockBars = ceil(nTotal / cutPerStock)</code>, 
+          <code>waste = stockBars × (stock - cutPerStock×Lc)</code></li>
+        <li>Хэрэв <code>Lc &gt; stock</code>: сегмент <code>s = ceil(Lc / stock)</code>, <code>эффектив урт = Lc + (s-1)×lap</code> (м-р хөрвүүлээд), 
+          <code>waste ≈ s×stock - эффектив урт</code>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    function kgPerM(d){return (d*d)/162}
+
+    function calc(){
+      const L = +document.getElementById('len').value
+      const W = +document.getElementById('wid').value
+      const cover = +document.getElementById('cover').value/1000
+      const Sx = +document.getElementById('sx').value/1000
+      const Sy = +document.getElementById('sy').value/1000
+      const mats = +document.getElementById('mats').value
+      const dia = +document.getElementById('dia').value
+      const stock = +document.getElementById('stock').value
+      const lapmm = +document.getElementById('lap').value
+      const hookmm = +document.getElementById('hook').value
+      const wastePct = +document.getElementById('wastePct').value
+
+      const lap = lapmm/1000
+      const hook = hookmm/1000
+
+      const workL = Math.max(0, L - 2*cover)
+      const workW = Math.max(0, W - 2*cover)
+
+      const nX = Math.floor(workW / Sx) + 1 // X чиглэлд тавих ramaturiin тоо (уртаараа тавигдана)
+      const nY = Math.floor(workL / Sy) + 1 // Y чиглэлд тавих ramaturiin тоо (өргөөшөө тавигдана)
+
+      const LcX = workL + 2*hook
+      const LcY = workW + 2*hook
+
+      const wpm = kgPerM(dia)
+
+      const rows = []
+      function row(dir, n, Lc){
+        const nTotal = n * mats
+        // Хэрэв Lc <= stock : nesting
+        let detail = ''
+        let waste = 0
+        if(Lc <= stock && Lc > 0){
+          const cutPerStock = Math.max(1, Math.floor(stock / Lc))
+          const stockBars = Math.ceil(nTotal / cutPerStock)
+          const leftoverPerStock = stock - cutPerStock*Lc
+          waste = stockBars * leftoverPerStock
+          detail = `${cutPerStock} ширхэг/стандарт, ${stockBars} стандарт урт` 
+        }else{
+          // Lc > stock : сегментчилж давхарлуулна
+          let s = Math.ceil(Lc / stock)
+          let eff = Lc + (s-1)*lap
+          // дахин шалгах (eff урт s*stock-оос хэтэрвэл сегмент нэмж болно)
+          while(eff > s*stock){ s++; eff = Lc + (s-1)*lap }
+          waste = nTotal * (s*stock - eff)
+          detail = `Lc>стандарт → ${s} сегмент, давх. ${((s-1)*lap).toFixed(3)} м`
+        }
+        const totalLen = nTotal * Lc
+        const totalKg = totalLen * wpm
+        const extraWaste = totalLen * (wastePct/100)
+        const wasteAll = waste + extraWaste
+        return {
+          dir, n1:n, Lc, totalLen, totalKg, detail, wasteAll
+        }
+      }
+      rows.push(row('X (уртын дагуу)', nX, LcX))
+      rows.push(row('Y (өргөний дагуу)', nY, LcY))
+
+      const tbody = document.querySelector('#tbl tbody')
+      tbody.innerHTML = ''
+      let sumLen=0,sumKg=0,sumWaste=0,totalBars=0
+      rows.forEach(r=>{
+        sumLen += r.totalLen
+        sumKg += r.totalKg
+        sumWaste += r.wasteAll
+        totalBars += r.n1*mats
+        const tr = document.createElement('tr')
+        tr.innerHTML = `<td>${r.dir}</td>
+          <td>${r.n1.toLocaleString()} × ${mats} мат = <b>${(r.n1*mats).toLocaleString()}</b></td>
+          <td>${r.Lc.toFixed(3)}</td>
+          <td>${r.totalLen.toFixed(1)}</td>
+          <td>${r.totalKg.toFixed(1)}</td>
+          <td class="muted">${r.detail}</td>
+          <td class="warn">${r.wasteAll.toFixed(1)}</td>`
+        tbody.appendChild(tr)
+      })
+
+      const summary = document.getElementById('summary')
+      summary.innerHTML = `
+        <div class="stat"><div class="muted">Нийт саваа (ширхэг)</div><b>${totalBars.toLocaleString()}</b></div>
+        <div class="stat"><div class="muted">Нийт урт (м)</div><b>${sumLen.toFixed(1)}</b></div>
+        <div class="stat"><div class="muted">Тооцсон жин (кг)</div><b>${sumKg.toFixed(1)}</b></div>
+        <div class="stat"><div class="muted">Тооцсон хаягдал (м)</div><b class="warn">${sumWaste.toFixed(1)}</b></div>
+      `
+    }
+
+    function demo(){
+      document.getElementById('len').value=30
+      document.getElementById('wid').value=20
+      document.getElementById('cover').value=40
+      document.getElementById('sx').value=200
+      document.getElementById('sy').value=200
+      document.getElementById('mats').value=2
+      document.getElementById('dia').value=12
+      document.getElementById('stock').value=11.7
+      document.getElementById('lap').value=600
+      document.getElementById('hook').value=0
+      document.getElementById('wastePct').value=3
+      calc()
+    }
+
+    // эхлэхэд нэг удаа тооцоолно
+    calc()
+  </script>
+</body>
+</html>
